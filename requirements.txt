@@ -1,0 +1,9 @@
+# ACE-Step itself (model + pipeline). Pulls in PyTorch et al.
+# Install your CUDA-matched PyTorch first (see README) to avoid the CPU-only wheel.
+git+https://github.com/ace-step/ACE-Step.git
+
+# Server extras
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.6
+python-multipart>=0.0.9

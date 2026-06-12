@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ACE-Step Jingle Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1f232c;
+    --text: #e7eaf0;
+    --muted: #8a93a6;
+    --accent: #ff7a59;
+    --accent-2: #ffb199;
+    --border: #2a2f3a;
+    --ok: #4ade80;
+    --err: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 20% -10%, #1c1f29 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    padding: 28px 32px 8px;
+    display: flex; align-items: baseline; gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: 0.2px; }
+  header .pill {
+    font-size: 12px; color: var(--muted);
+    border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px;
+  }
+  main {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    padding: 16px 32px 48px; max-width: 1200px; margin: 0 auto;
+  }
+  @media (max-width: 880px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px;
+  }
+  .card h2 { margin: 0 0 14px; font-size: 14px; color: var(--muted); font-weight: 600;
+             text-transform: uppercase; letter-spacing: 1px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  input[type=text], input[type=number], textarea, select {
+    width: 100%; background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); padding: 10px 12px; border-radius: 8px;
+    font-family: inherit; font-size: 14px; outline: none;
+  }
+  textarea { min-height: 160px; resize: vertical; line-height: 1.5; }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .field { margin-bottom: 14px; }
+  .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip {
+    font-size: 11px; padding: 4px 8px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--muted); cursor: pointer; user-select: none;
+  }
+  .chip:hover { color: var(--text); border-color: var(--accent); }
+  button.primary {
+    background: var(--accent); color: #1a0d07; border: 0;
+    padding: 12px 18px; border-radius: 10px; font-weight: 700; font-size: 14px;
+    cursor: pointer; width: 100%;
+  }
+  button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary:hover:not(:disabled) { background: var(--accent-2); }
+  .status { font-size: 13px; color: var(--muted); margin-top: 14px; min-height: 20px; }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+  audio { width: 100%; margin-top: 10px; }
+  .meta {
+    margin-top: 12px; font-size: 12px; color: var(--muted);
+    background: var(--panel-2); border-radius: 8px; padding: 10px 12px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin: 4px 0 10px; }
+  .spinner {
+    display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid var(--muted); border-top-color: var(--accent);
+    animation: spin 0.8s linear infinite; vertical-align: -2px; margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding-bottom: 24px; }
+  footer a { color: var(--accent-2); text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎙️ ACE-Step Jingle Studio</h1>
+  <span class="pill" id="health">checking…</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Compose</h2>
+
+    <div class="field">
+      <label for="genre">Genre / style tags</label>
+      <input id="genre" type="text"
+             placeholder="e.g. upbeat acoustic pop, cheerful female vocal, ukulele" />
+      <div class="chips" id="genre-chips">
+        <span class="chip" data-genre="upbeat pop, female vocal, bright synths">Upbeat pop</span>
+        <span class="chip" data-genre="corporate jingle, brass, snappy, 120bpm">Corporate</span>
+        <span class="chip" data-genre="trap, 808s, male rap, dark, 140bpm">Trap</span>
+        <span class="chip" data-genre="acoustic folk, warm male vocal, ukulele">Acoustic folk</span>
+        <span class="chip" data-genre="rock, electric guitar, energetic, male vocal">Rock</span>
+        <span class="chip" data-genre="electronic dance, female vocal, four-on-the-floor">EDM</span>
+        <span class="chip" data-genre="lo-fi hip-hop, mellow, jazzy">Lo-fi</span>
+        <span class="chip" data-genre="country, fiddle, male vocal, twangy">Country</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="lyrics">Lyrics</label>
+      <textarea id="lyrics"
+                placeholder="Fresh bread every morning, baked with love at SunnyLoaf!
+Section markers like [verse] or [chorus] are optional."></textarea>
+      <div class="hint">Tip: section tags like <code>[verse]</code>, <code>[chorus]</code>, <code>[bridge]</code> help the model phrase the singing.</div>
+    </div>
+
+    <div class="row-3">
+      <div class="field">
+        <label for="duration">Duration (s)</label>
+        <input id="duration" type="number" min="5" max="60" step="1" value="15" />
+      </div>
+      <div class="field">
+        <label for="bpm">BPM (optional)</label>
+        <input id="bpm" type="number" min="40" max="220" step="1" placeholder="auto" />
+      </div>
+      <div class="field">
+        <label for="seed">Seed (optional)</label>
+        <input id="seed" type="number" placeholder="random" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="mood">Mood (optional)</label>
+      <input id="mood" type="text" placeholder="warm, sunny, energetic…" />
+    </div>
+
+    <div class="field">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <input id="loop" type="checkbox" style="width:auto;" />
+        <span style="color:var(--text); font-size:13px;">Make seamlessly loopable</span>
+      </label>
+      <div class="hint">
+        Generates a touch of extra audio, then crossfades the tail onto the head so
+        the file loops without a click. Instrumental, beat-aligned durations
+        (e.g. 8s/16s at 120 BPM) loop cleanest.
+      </div>
+    </div>
+
+    <details>
+      <summary>Advanced parameters</summary>
+      <div class="row">
+        <div class="field">
+          <label for="infer_step">Inference steps</label>
+          <input id="infer_step" type="number" min="10" max="200" step="1" value="60" />
+        </div>
+        <div class="field">
+          <label for="guidance_scale">Guidance scale</label>
+          <input id="guidance_scale" type="number" min="1" max="30" step="0.5" value="15" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="scheduler_type">Scheduler</label>
+          <select id="scheduler_type">
+            <option value="euler" selected>euler</option>
+            <option value="heun">heun</option>
+            <option value="pingpong">pingpong</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfg_type">CFG type</label>
+          <select id="cfg_type">
+            <option value="apg" selected>apg</option>
+            <option value="cfg">cfg</option>
+            <option value="cfg_star">cfg_star</option>
+          </select>
+        </div>
+      </div>
+    </details>
+
+    <button class="primary" id="go">Generate jingle</button>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="card">
+    <h2>Result</h2>
+    <div id="result-empty" style="color: var(--muted); font-size: 13px;">
+      The generated jingle will appear here.
+    </div>
+    <div id="result" style="display:none;">
+      <audio id="player" controls loop></audio>
+      <label style="display:flex; align-items:center; gap:6px; font-size:12px;
+             color:var(--muted); margin-top:6px;">
+        <input id="loop-playback" type="checkbox" checked style="width:auto;" />
+        Loop in player
+      </label>
+      <a id="dl" href="#" download style="display:inline-block; margin-top:8px;
+         color: var(--accent-2); font-size: 13px;">Download WAV ⤓</a>
+      <div class="meta" id="meta"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Backed by <a href="https://github.com/ace-step/ACE-Step" target="_blank">ACE-Step</a>
+  · <a href="/docs">OpenAPI docs</a>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+async function checkHealth() {
+  try {
+    const r = await fetch("/health");
+    const j = await r.json();
+    $("health").textContent = j.status === "ok"
+      ? `model loaded · ${j.device}`
+      : `status: ${j.status}`;
+    $("health").style.color = j.status === "ok" ? "var(--ok)" : "var(--muted)";
+  } catch {
+    $("health").textContent = "server unreachable";
+    $("health").style.color = "var(--err)";
+  }
+}
+checkHealth();
+setInterval(checkHealth, 10000);
+
+for (const chip of document.querySelectorAll("#genre-chips .chip")) {
+  chip.addEventListener("click", () => { $("genre").value = chip.dataset.genre; });
+}
+
+function buildPayload() {
+  const numOrNull = (id) => {
+    const v = $(id).value;
+    return v === "" ? null : Number(v);
+  };
+  const strOrNull = (id) => {
+    const v = $(id).value.trim();
+    return v === "" ? null : v;
+  };
+  const payload = {
+    lyrics: $("lyrics").value,
+    genre: $("genre").value,
+    duration: Number($("duration").value),
+    infer_step: Number($("infer_step").value),
+    guidance_scale: Number($("guidance_scale").value),
+    scheduler_type: $("scheduler_type").value,
+    cfg_type: $("cfg_type").value,
+    loop: $("loop").checked,
+  };
+  const mood = strOrNull("mood");
+  if (mood) payload.mood = mood;
+  const bpm = numOrNull("bpm");
+  if (bpm !== null) payload.bpm = bpm;
+  const seed = numOrNull("seed");
+  if (seed !== null) payload.seed = seed;
+  return payload;
+}
+
+function setStatus(text, kind = "") {
+  const el = $("status");
+  el.className = "status " + kind;
+  el.innerHTML = kind === ""
+    ? '<span class="spinner"></span>' + text
+    : text;
+}
+
+async function pollJob(jobId) {
+  while (true) {
+    await new Promise((r) => setTimeout(r, 1500));
+    const r = await fetch(`/jingles/${jobId}`);
+    const j = await r.json();
+    if (j.status === "done") return j;
+    if (j.status === "error") throw new Error(j.error || "generation failed");
+    setStatus(`${j.status}… (job ${jobId.slice(0, 8)})`);
+  }
+}
+
+async function generate() {
+  if (!$("genre").value.trim()) {
+    setStatus("Pick a genre first.", "err"); return;
+  }
+  if (!$("lyrics").value.trim()) {
+    setStatus("Enter some lyrics.", "err"); return;
+  }
+  $("go").disabled = true;
+  $("result").style.display = "none";
+  $("result-empty").style.display = "block";
+  const startedAt = performance.now();
+  setStatus("submitting…");
+
+  try {
+    const payload = buildPayload();
+    // Use async endpoint so the UI shows progress without HTTP timeouts on long runs.
+    const r = await fetch("/jingles/async", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!r.ok) {
+      const text = await r.text();
+      throw new Error(`HTTP ${r.status}: ${text}`);
+    }
+    const job = await r.json();
+    setStatus(`queued (job ${job.job_id.slice(0, 8)})…`);
+    const done = await pollJob(job.job_id);
+    const secs = ((performance.now() - startedAt) / 1000).toFixed(1);
+
+    const audioUrl = `/jingles/${job.job_id}/audio`;
+    $("player").src = audioUrl;
+    $("dl").href = audioUrl;
+    $("dl").download = `${job.job_id}.wav`;
+    $("meta").textContent =
+`prompt   : ${payload.genre}${payload.mood ? ", " + payload.mood : ""}${payload.bpm ? ", " + payload.bpm + "bpm" : ""}
+duration : ${payload.duration}s
+wall-time: ${secs}s
+job id   : ${job.job_id}`;
+    $("result-empty").style.display = "none";
+    $("result").style.display = "block";
+    setStatus(`done in ${secs}s`, "ok");
+  } catch (e) {
+    setStatus(String(e.message || e), "err");
+  } finally {
+    $("go").disabled = false;
+  }
+}
+
+$("go").addEventListener("click", generate);
+$("loop-playback").addEventListener("change", (e) => {
+  $("player").loop = e.target.checked;
+});
+</script>
+</body>
+</html>

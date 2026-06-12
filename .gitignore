@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Runtime artifacts
+outputs/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.log
+
+# Local model cache (don't commit ~10 GB of weights)
+checkpoints/
